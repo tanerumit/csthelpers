@@ -24,3 +24,12 @@ output/
 .agents/agents/
 .codex/
 .github/agents/
+
+# Retired sync_ai_skills.cli manifests (absolute machine paths)
+.claude/skills/.sync-ai-skills-manifest.json
+.claude/skills/.tools-sync-manifest.json
+.agents/skills/.sync-ai-skills-manifest.json
+.agents/skills/.tools-sync-manifest.json
+
+# Machine-local Claude settings
+.claude/settings.local.json
