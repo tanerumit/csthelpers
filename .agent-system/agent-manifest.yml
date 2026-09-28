@@ -1,0 +1,25 @@
+# csthelpers/.claude/agent-manifest.yml
+
+roles:
+  - r-developer
+  - critical-thinker
+  - dataviz-designer
+  - git-steward
+
+skills:
+  - climate-stress-testing
+  - quarto
+  - r-discipline
+  - r-vignettes
+  - reproducible-computing
+  - testing-policy
+  - scientific-workflows
+  - ggplot2
+  - todo-board
+  - project-system
+  - bug-diagnosis
+  - testing-r-packages
+  - tidyverse-patterns
+  - r-oop
+  - r-performance
+  - rlang-patterns
