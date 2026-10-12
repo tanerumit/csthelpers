@@ -1,66 +1,81 @@
 # csthelpers
 
 ## Overview
-- R package for climate stress testing helper functions, weighting methods, and plotting utilities. Scope covers package source, tests, and lightweight development helpers in this repo; package data under `data/` and `inst/extdata/` is reference material and out of scope unless a task explicitly targets it.
-
-## Repo Map
-- `R/`: package source files
-- `tests/testthat/`: unit tests
-- `man/`: generated Rd files; update only when roxygen changes require regeneration
-- `inst/extcode/`, `inst/examples/`: example scripts and exploratory usage
-- `data/`, `inst/extdata/`: read-only reference/package data unless explicitly asked
-- `TEMP/`: disposable scratch output for quick plots/checks; empty it before finishing
-- `.agents/skills/`, `.claude/skills/`: externally managed skill links; do not edit
+R package for climate stress testing: GCM and scenario-surface weighting, weight
+evaluation, weighted impact aggregation, and climate-surface/radial plotting.
+See `README.md` for the public API and repository layout. Data under `data/` and
+`inst/extdata/` is reference material and out of scope unless a task targets it.
 
 ## Key Commands
-```bash
-# Tests
-R -q -e "devtools::test()"
+Call `Rscript`, not `R` — in PowerShell `R` resolves to the `Invoke-History`
+alias and the command dies with an ambiguous-parameter error.
 
-# Single test file during iteration
-R -q -e "testthat::test_file('tests/testthat/test-file.R')"
-
-# Lint
-R -q -e "lintr::lint_package()"
-
-# Regenerate docs when roxygen comments change
-R -q -e "devtools::document()"
+```powershell
+Rscript -e "devtools::test()"                        # full suite
+Rscript -e "devtools::test(filter = 'gcm_weights')"  # one test file while iterating
+Rscript -e "lintr::lint_package()"                   # lint (~1 min; see below)
+Rscript -e "devtools::document()"                    # after roxygen changes
 ```
 
-## Design philosophy
+Both test forms go through `load_all()`. Bare
+`Rscript -e "testthat::test_file(...)"` fails — it does not attach the package,
+so every `compute_*` call errors with "could not find function".
 
-This is a **prototype-level repository**, not a production system. Optimize for clarity and traceability over generality.
-
-- **Keep it simple.** Prefer flat, direct implementations. Avoid unnecessary abstraction layers, wrapper functions, config objects, registries, or factories.
-- **No over-engineering.** Do not generalize for hypothetical future use cases. Solve the current problem with the minimum viable structure.
-- **Readable by default.** Code should be easy to step through, explain to a collaborator, and modify without deep context. Favor explicit control flow over clever indirection.
-- **Bias toward deletion.** Before adding a new layer, ask: can this be merged, flattened, or removed?
-- **Function signatures stay lean.** Short argument lists, direct parameter passing, no nested config objects unless clearly justified.
-
+`lint_package()` also scans `inst/extcode/` and `inst/examples/`, which are
+exploratory scripts and carry hundreds of pre-existing findings. Judge your
+change by findings in the files you touched, not by the total.
 
 ## Conventions
-- Keep edits surgical and follow existing patterns in nearby `R/` and `tests/testthat/` files.
-- Do not change exported function names, arguments, defaults, or return structures unless explicitly requested.
-- Do not add new package dependencies without explicit need.
-- Keep files UTF-8.
-- Prefer explicit base R control flow over `purrr`-style rewrites.
-- Update tests when behavior changes; regenerate `man/` and `NAMESPACE` only when roxygen changes require it.
+This is a prototype repository, not a production system: optimize for clarity
+and traceability over generality.
+
+- Keep implementations flat and direct — no wrapper layers, config objects,
+  registries, or factories. Before adding a layer, ask whether it can be merged,
+  flattened, or removed instead.
+- Do not generalize for hypothetical future use. Solve the current problem with
+  the minimum viable structure.
+- Keep signatures lean: short argument lists, direct parameter passing, no
+  nested config objects.
+- Prefer explicit base R control flow and `for` loops over `purrr`-style or
+  functional rewrites; guard clauses and early returns over deep nesting.
+- Do not change exported function names, arguments, defaults, or return
+  structures unless explicitly requested.
+- Do not require `Suggests` packages at runtime; if unavoidable, guard with
+  `requireNamespace()` and say why.
+- Keep results deterministic and set seeds explicitly. Weight sums and impact
+  values are pinned by explicit `tolerance =` arguments in `tests/testthat/`;
+  fix the code rather than loosening a tolerance.
+- Do not silently drop columns, rows, or fields, or change user-visible
+  warnings and errors — report any such change.
+- Roxygen on exported functions must match behavior exactly: `@param` with
+  types, dimensions, units, and NA handling; `@return` with exact structure,
+  classes, and fields; `@examples` minimal and fast (`\dontrun{}` for expensive
+  code). Internal helpers get minimal docs.
+- Tests must be deterministic — no network, large fixtures, or uncontrolled
+  randomness. Cover input validation, NA handling, empty/constant series, and
+  return structure.
 
 ## Workflow
-- Prefer targeted test files while iterating; run `devtools::test()` before finishing.
-- Run `lintr::lint_package()` when changes touch style-sensitive or newly added R code.
-- Do not reformat unrelated files or make broad refactors while handling focused tasks.
-- If you create scratch plots or other temporary artifacts in `TEMP/`, remove them before finishing.
-- Summarize files changed, commands run, results, and any unresolved issues at the end.
+- Iterate with targeted test files, then run the full suite before finishing.
+- Run `lintr::lint_package()` when changes touch style-sensitive or newly added
+  R code.
+- Do not reformat unrelated files or make broad refactors during a focused task.
+- Scratch plots and throwaway output go in `TEMP/`; delete it before finishing.
+- Summarize files changed, commands run, results, and unresolved issues at the end.
 
 ## Hard Constraints
-- IMPORTANT: Do not modify `data/` or `inst/extdata/` unless the task explicitly requires it.
-- IMPORTANT: Do not edit `.agents/skills/` or `.claude/skills/`; they are managed externally.
-- Do not edit generated files such as `man/` or `NAMESPACE` unless the task requires regenerated documentation.
-- Do not change CI, deployment, secrets, or other repo infrastructure unless explicitly requested.
+- IMPORTANT: Do not modify `data/` or `inst/extdata/` unless the task explicitly
+  requires it.
+- Do not hand-edit generated `man/` or `NAMESPACE`; regenerate them with
+  `devtools::document()` when roxygen comments change.
+- Do not edit or repair `.agents/skills/` or `.claude/skills/`; they are
+  sync-managed links owned outside this repo.
 
 ## References
-- Package metadata: `DESCRIPTION`
-- Test entrypoint: `tests/testthat.R`
-- Lint config: `.lintr.R`
-- Repo-specific package guidance: `inst/csthelpers_instructions.txt`
+- `README.md` — read before adding, renaming, or removing an exported function;
+  it lists the public API and the back-compat alias
+  `compute_scenario_surface_weights_mvnorm()`.
+- `.lintr.R` — the lint contract: 120-char lines, 2-space indent, snake_case
+  objects. Read when a lint finding looks wrong.
+- `DESCRIPTION` — read before touching imports; `Title` is still a placeholder.
+- `tests/testthat.R` — test entrypoint.

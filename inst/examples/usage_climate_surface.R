@@ -1,4 +1,5 @@
 
+
 library(csthelpers)
 library(dplyr)
 library(ggplot2)
@@ -6,14 +7,16 @@ library(tidyr)
 library(readr)
 
 # Stress testing grid (base surface)
-str_data <- readr::read_csv("data/Qstats.csv") %>%
-  filter(statistic == "mean") %>%
-  select(tavg, prcp, value = Q_1)
+str_data <- readr::read_csv("data/q_indicators.csv") %>%
+  filter(metric == "q_annual_mean") %>%
+  filter(location == 1010) %>%
+  group_by(temp_change, precip_change) %>%
+  summarize(value = mean(value))
 
 p_base <- climate_surface_base(
   data = str_data,
-  x_var = "prcp",
-  y_var = "tavg",
+  x_var = "precip_change",
+  y_var = "temp_change",
   z_var = "value",
   threshold = NULL,
   title = "Response Surface",
@@ -26,8 +29,6 @@ p_base <- climate_surface_base(
   y_breaks = NULL,
   n_contours = 11,
   z_limits = NULL, ##c(0,1300),
-  panel_size_in = 6.0,
-  legend_barheight_in = 0.25,
   text_size = 0.7,
   # Faceting
   facet = FALSE,
