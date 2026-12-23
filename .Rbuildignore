@@ -1,3 +1,15 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^\.claude$
+^\.agent-system$
+^\.agents$
+^\.codex$
+^\.github$
+^\.tmp$
+^TEMP$
+^AGENTS\.md$
+^CLAUDE\.md$
+^dev$
+^\.vscode$
+^csthelpers\.code-workspace$
+^\.env($|\.)

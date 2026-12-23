@@ -1,8 +1,6 @@
 {
-  // --- R (Windows, system R) ---
-  "r.rpath.windows": "C:\\Program Files\\R\\R-4.5.2",
-  "r.rterm.windows": "C:\\Program Files\\R\\R-4.5.2\\bin\\R.exe",
-    "r.rterm.option": [
+  // --- R (auto-discovered from PATH or the Windows registry) ---
+  "r.rterm.option": [
     "--no-save",
     "--no-restore"
   ],

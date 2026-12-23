@@ -1,10 +1,9 @@
-# csthelpers/.claude/agent-manifest.yml
+# Project activation source; see README.md for setup and health checks.
 
 roles:
   - r-developer
   - critical-thinker
   - dataviz-designer
-  - git-steward
 
 skills:
   - climate-stress-testing
@@ -15,7 +14,6 @@ skills:
   - ggplot2
   - todo-board
   - project-system
-  - testing-r-packages
   - tidyverse-patterns
   - r-oop
   - r-performance

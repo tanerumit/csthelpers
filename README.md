@@ -144,6 +144,9 @@ to evaluation and plotting helpers.
 
 ## Development
 
+VS Code uses the R extension's executable discovery; terminal tasks require `R.exe` and `pwsh` on PATH.
+Keep machine-specific R path overrides in user settings rather than tracked repository settings.
+
 Run tests from the repo root:
 
 ```r
@@ -166,4 +169,31 @@ lintr::lint_package()
 
 - The package metadata in `DESCRIPTION` is still minimal and may be refined as the API stabilizes.
 - Some scripts under `inst/examples/` and `inst/extcode/` are exploratory workflows rather than polished end-user tutorials.
-- Temporary plots created during development belong in `TEMP/` and should not be kept as durable outputs.
+- New temporary output belongs in the task's `.tmp/` or, without a task, `.tmp/job/`, under the global scratch rules.
+  Older example scripts still write to `TEMP/`; inspect existing output before any cleanup.
+
+## Agent setup
+
+`AGENTS.md` owns repository instructions; `CLAUDE.md` imports it.
+`.agent-system/agent-manifest.yml` selects project roles and skills and is tracked in Git.
+Runtime profiles and skill links are generated, ignored, and machine-specific.
+
+This setup requires the owner's Brain CLI and canonical `brain-infrastructure` artifacts, plus
+the user-level instruction and skill setup. Cloning this package alone does not install them.
+From an initialized Brain workspace, run these commands at the package root:
+
+```powershell
+brain refresh --agent-system --project .
+brain status --agent-system --project . --detail
+```
+
+Refresh targets this project's activation; it does not bootstrap user-level configuration.
+It generates Claude roles/skills, shared `.agents/skills`, Codex registrations/profiles, and
+Copilot profiles. Change the manifest for project selection, never generated profiles or linked
+skill bodies. Conditional role skills can resolve from canonical artifacts without an explicit
+project manifest entry. After activation changes, start a fresh agent session to verify discovery.
+
+The project does not configure runtime hooks. Status may therefore warn about missing Codex and
+Copilot hooks; file boundaries, checks, and writer isolation remain instruction-based.
+Resolve missing links, invalid profiles, or unregistered roles before delegating work.
+Use separate worktrees for concurrent writing sessions under the global Git workflow.
